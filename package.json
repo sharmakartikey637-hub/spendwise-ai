@@ -1,0 +1,9 @@
+﻿{
+  "name": "spendwise-ai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SpendWise AI - personal finance tracker",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

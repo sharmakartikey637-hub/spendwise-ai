@@ -1,0 +1,446 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="SpendWise AI - A smart personal finance tracker to manage spending, budgets, and insights.">
+  <title>SpendWise AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app" id="app">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M12 3v18M7 7c0-1.657 2.239-3 5-3s5 1.343 5 3-2.239 3-5 3-5 1.343-5 3 2.239 3 5 3 5-1.343 5-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="brand-name">SpendWise <span class="brand-ai">AI</span></div>
+      </div>
+
+      <p class="sidebar-label">Menu</p>
+      <nav class="nav" aria-label="Main navigation">
+        <button class="nav-item active" data-view="dashboard">
+          <span class="nav-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 4h7v7H4V4Zm9 0h7v4h-7V4Zm0 7h7v9h-7v-9ZM4 14h7v6H4v-6Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          </span>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-view="transactions">
+          <span class="nav-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M7 7h14M7 12h14M7 17h14M3.5 7h.01M3.5 12h.01M3.5 17h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </span>
+          <span>Transactions</span>
+        </button>
+        <button class="nav-item" data-view="budgets">
+          <span class="nav-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 20V10m8 10V4m8 16v-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M3 20h18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          </span>
+          <span>Budgets</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-spacer"></div>
+
+      <div class="sidebar-card">
+        <div class="sidebar-card-top">
+          <span class="sidebar-card-label">Available balance</span>
+          <span class="sidebar-card-badge">Live</span>
+        </div>
+        <div class="sidebar-balance" id="sidebarBalance">$0.00</div>
+        <div class="sidebar-meter-track">
+          <div class="sidebar-meter-fill" id="sidebarMeter" style="width:0%"></div>
+        </div>
+        <div class="sidebar-meter-meta">
+          <span>Spent</span>
+          <span id="sidebarSpentPct">0%</span>
+        </div>
+        <p class="sidebar-note" id="sidebarNote">Available this month</p>
+      </div>
+
+      <div class="sidebar-foot">
+        <div class="sidebar-foot-dot"></div>
+        <span>Your data is stored locally</span>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <div class="main">
+      <!-- Top bar -->
+      <header class="topbar">
+        <div class="page-heading">
+          <p class="page-eyebrow" id="pageEyebrow">Overview</p>
+          <h1 class="page-title" id="pageTitle">Dashboard</h1>
+          <p class="page-subtitle" id="pageSubtitle">A clear snapshot of your finances.</p>
+        </div>
+        <div class="topbar-actions">
+          <label class="month-picker">
+            <span class="month-picker-label">Month</span>
+            <input type="month" id="monthFilter" class="month-input">
+          </label>
+          <button class="btn-primary" id="openAddBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <span>Add transaction</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Dashboard view -->
+      <main class="view active" id="view-dashboard">
+        <!-- Stats -->
+        <section class="stats-grid" aria-label="Summary">
+          <article class="stat-card">
+            <div class="stat-top">
+              <div class="stat-icon balance" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h13A2.5 2.5 0 0 1 21 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 16.5v-9Z" stroke="currentColor" stroke-width="1.6"/><path d="M3 9h18" stroke="currentColor" stroke-width="1.6"/><circle cx="16.5" cy="14.5" r="1" fill="currentColor"/></svg>
+              </div>
+              <span class="stat-label">Total balance</span>
+            </div>
+            <div class="stat-value" id="statBalance">$0.00</div>
+            <p class="stat-meta" id="statBalanceMeta">Income minus expenses</p>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-top">
+              <div class="stat-icon income" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M7 17 17 7M9 7h8v8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <span class="stat-label">Income</span>
+            </div>
+            <div class="stat-value income" id="statIncome">$0.00</div>
+            <p class="stat-meta" id="statIncomeMeta">For this month</p>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-top">
+              <div class="stat-icon expense" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M7 7l10 10M7 9v8h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <span class="stat-label">Expenses</span>
+            </div>
+            <div class="stat-value expense" id="statExpense">$0.00</div>
+            <p class="stat-meta" id="statExpenseMeta">For this month</p>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-top">
+              <div class="stat-icon count" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M7 8h10M7 12h6M7 16h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.6"/></svg>
+              </div>
+              <span class="stat-label">Transactions</span>
+            </div>
+            <div class="stat-value" id="statCount">0</div>
+            <p class="stat-meta" id="statCountMeta">Recorded this month</p>
+          </article>
+        </section>
+
+        <!-- Charts + budgets row -->
+        <section class="dashboard-mid">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Spending by category</h2>
+                <p class="panel-subtitle">Where your money went this period</p>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <div class="chart-canvas-wrap">
+                <canvas id="categoryChart" width="280" height="280" aria-label="Spending by category chart" role="img"></canvas>
+                <div class="chart-center">
+                  <span class="chart-center-label">Total spent</span>
+                  <span class="chart-center-value" id="chartTotal">$0.00</span>
+                </div>
+                <div class="chart-empty" id="chartEmpty">
+                  <div class="chart-empty-icon" aria-hidden="true">&#9675;</div>
+                  <p>No expense data yet</p>
+                </div>
+              </div>
+              <ul class="chart-legend" id="chartLegend" aria-label="Category legend"></ul>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Budget overview</h2>
+                <p class="panel-subtitle">Track limits at a glance</p>
+              </div>
+              <button class="btn-ghost" id="manageBudgetsBtn">Manage</button>
+            </div>
+            <div class="budget-list" id="budgetPreviewList"></div>
+            <div class="empty-state small" id="budgetPreviewEmpty">
+              <p>No budgets set yet. Create one to track your spending.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Insights + Recent -->
+        <section class="dashboard-bottom">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Smart insights</h2>
+                <p class="panel-subtitle">Simple tips based on your activity</p>
+              </div>
+              <span class="ai-badge">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8L12 3Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+                AI
+              </span>
+            </div>
+            <ul class="insight-list" id="insightList"></ul>
+            <div class="empty-state small" id="insightEmpty">
+              <p>Add a few transactions to see personalized insights.</p>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Recent transactions</h2>
+                <p class="panel-subtitle">Your latest activity</p>
+              </div>
+              <button class="btn-ghost" id="seeAllTxBtn">See all</button>
+            </div>
+            <div class="table-wrap">
+              <table class="tx-table">
+                <thead>
+                  <tr>
+                    <th>Transaction</th>
+                    <th>Category</th>
+                    <th>Date</th>
+                    <th class="align-right">Amount</th>
+                    <th class="align-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="recentTxBody"></tbody>
+              </table>
+            </div>
+            <div class="empty-state" id="recentEmpty">
+              <div class="empty-icon" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M7 8h10M7 12h6M7 16h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.5"/></svg>
+              </div>
+              <p class="empty-title">No transactions yet</p>
+              <p class="empty-text">Add your first transaction to get started.</p>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- Transactions view -->
+      <main class="view" id="view-transactions">
+        <section class="panel">
+          <div class="panel-header panel-header-wrap">
+            <div>
+              <h2 class="panel-title">All transactions</h2>
+              <p class="panel-subtitle">Review and manage every record</p>
+            </div>
+            <div class="filters">
+              <label class="search-field">
+                <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.6"/><path d="m16.5 16.5 3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                <input type="text" id="searchInput" class="input search-input" placeholder="Search transactions...">
+              </label>
+              <select id="typeFilter" class="input select">
+                <option value="">All types</option>
+                <option value="INCOME">Income</option>
+                <option value="EXPENSE">Expense</option>
+              </select>
+              <select id="categoryFilter" class="input select">
+                <option value="">All categories</option>
+              </select>
+              <select id="sortFilter" class="input select">
+                <option value="newest">Newest first</option>
+                <option value="oldest">Oldest first</option>
+                <option value="amount_desc">Amount: high to low</option>
+                <option value="amount_asc">Amount: low to high</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="tx-table">
+              <thead>
+                <tr>
+                  <th>Transaction</th>
+                  <th>Category</th>
+                  <th>Date</th>
+                  <th>Notes</th>
+                  <th class="align-right">Amount</th>
+                  <th class="align-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="allTxBody"></tbody>
+            </table>
+          </div>
+          <div class="empty-state" id="allEmpty">
+            <div class="empty-icon" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M7 8h10M7 12h6M7 16h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.5"/></svg>
+            </div>
+            <p class="empty-title">No matching transactions</p>
+            <p class="empty-text">Try adjusting your filters or add a new transaction.</p>
+          </div>
+        </section>
+      </main>
+
+      <!-- Budgets view -->
+      <main class="view" id="view-budgets">
+        <section class="budgets-layout">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Your budgets</h2>
+                <p class="panel-subtitle">Monthly limits per category</p>
+              </div>
+            </div>
+            <div class="budget-list" id="budgetFullList"></div>
+            <div class="empty-state" id="budgetFullEmpty">
+              <div class="empty-icon" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M4 20V10m8 10V4m8 16v-7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+              </div>
+              <p class="empty-title">No budgets yet</p>
+              <p class="empty-text">Set a monthly limit for a category to start tracking.</p>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Set a budget</h2>
+                <p class="panel-subtitle">Create or update a category limit</p>
+              </div>
+            </div>
+            <form id="budgetForm" class="budget-form">
+              <label class="field">
+                <span class="field-label">Category</span>
+                <input type="text" id="budgetCategory" class="input" placeholder="e.g. Food" list="budgetCategorySuggestions" required>
+                <datalist id="budgetCategorySuggestions">
+                  <option value="Food">
+                  <option value="Transport">
+                  <option value="Shopping">
+                  <option value="Entertainment">
+                  <option value="Bills">
+                  <option value="Health">
+                  <option value="Education">
+                  <option value="Travel">
+                  <option value="Rent">
+                  <option value="Other">
+                </datalist>
+              </label>
+              <label class="field">
+                <span class="field-label">Monthly limit (USD)</span>
+                <input type="number" id="budgetLimit" class="input" placeholder="0.00" min="0.01" step="0.01" required>
+              </label>
+              <p class="form-hint">If a budget for this category already exists, it will be updated.</p>
+              <button type="submit" class="btn-primary btn-full">Save budget</button>
+            </form>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <span>SpendWise AI</span>
+        <span class="footer-dot" aria-hidden="true"></span>
+        <span>Track smarter. Spend better.</span>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Transaction Modal -->
+  <div class="modal-overlay" id="txModal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="txModalTitle">
+      <div class="modal-header">
+        <div>
+          <p class="modal-eyebrow" id="txModalEyebrow">New entry</p>
+          <h2 class="modal-title" id="txModalTitle">Add transaction</h2>
+        </div>
+        <button class="icon-btn" id="closeModalBtn" aria-label="Close">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+
+      <form id="txForm" class="tx-form" novalidate>
+        <input type="hidden" id="txId">
+
+        <div class="type-toggle" role="group" aria-label="Transaction type">
+          <button type="button" class="type-btn active" data-type="EXPENSE">Expense</button>
+          <button type="button" class="type-btn" data-type="INCOME">Income</button>
+        </div>
+        <input type="hidden" id="txType" value="EXPENSE">
+
+        <div class="form-grid">
+          <label class="field">
+            <span class="field-label">Title <span class="req">*</span></span>
+            <input type="text" id="txTitle" class="input" placeholder="e.g. Grocery run" required>
+          </label>
+          <label class="field">
+            <span class="field-label">Amount (USD) <span class="req">*</span></span>
+            <input type="number" id="txAmount" class="input" placeholder="0.00" min="0.01" step="0.01" required>
+          </label>
+          <label class="field">
+            <span class="field-label">Category <span class="req">*</span></span>
+            <input type="text" id="txCategory" class="input" placeholder="e.g. Food" list="categorySuggestions" required>
+            <datalist id="categorySuggestions">
+              <option value="Food">
+              <option value="Transport">
+              <option value="Shopping">
+              <option value="Entertainment">
+              <option value="Bills">
+              <option value="Health">
+              <option value="Education">
+              <option value="Travel">
+              <option value="Rent">
+              <option value="Salary">
+              <option value="Freelance">
+              <option value="Other">
+            </datalist>
+          </label>
+          <label class="field">
+            <span class="field-label">Date <span class="req">*</span></span>
+            <input type="date" id="txDate" class="input" required>
+          </label>
+          <label class="field">
+            <span class="field-label">Merchant <span class="muted">(optional)</span></span>
+            <input type="text" id="txMerchant" class="input" placeholder="e.g. Fresh Market">
+          </label>
+          <label class="field field-full">
+            <span class="field-label">Notes <span class="muted">(optional)</span></span>
+            <textarea id="txNotes" class="input textarea" rows="3" placeholder="Add a note..."></textarea>
+          </label>
+        </div>
+
+        <p class="form-error" id="txFormError" role="alert" aria-live="polite"></p>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" id="cancelTxBtn">Cancel</button>
+          <button type="submit" class="btn-primary" id="saveTxBtn">Save transaction</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div class="modal-overlay" id="confirmModal" aria-hidden="true">
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <div class="modal-header">
+        <div>
+          <p class="modal-eyebrow danger">Confirm</p>
+          <h2 class="modal-title" id="confirmTitle">Delete transaction</h2>
+        </div>
+      </div>
+      <p class="confirm-message" id="confirmMessage">Are you sure you want to delete this transaction?</p>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="confirmCancelBtn">Cancel</button>
+        <button type="button" class="btn-danger" id="confirmOkBtn">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toasts -->
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
